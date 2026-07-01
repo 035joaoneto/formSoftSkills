@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soft skills - Quem sou eu?</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"
+        rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+
+<body>
+    <main id="start" class="start">
+        <img src="anon.png" class="anon">
+        <h1>Quem sou eu?</h1>
+        <p>Markenting pessoal na pratica.</p>
+        <div class="vai">
+            <i class='bx bx-time-five'></i>
+            <span>A dinâmica irá começar em breve!</span>
+        </div>
+        <button class="submit" onclick="next()">Começar</button>
+    </main>
+    <main id="loading">
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+
+        let pagina = 0;
+        let paginas = ["start"]
+        const next = () => {
+    if (pagina < paginas.length - 1) {
+        pagina++;
+        desativar(paginas[pagina]);
+    } else {
+        alert("Você chegou ao final das páginas.");
+    }
+}
+        const desativar = (id) => {
+            paginas.forEach((page) => {
+                if (page !== id) {
+                    document.getElementById(page).setAttribute("disabled", "")
+                } else {
+                    document.getElementById(page).removeAttribute("disabled")
+                }
+            })
+        }
+        const revelar = (kkkkk) => {
+            document.getElementById(kkkkk).removeAttribute('blur')
+        }
+        async function obter() {
+            await axios.get('http://localhost:8000/listar')
+                .then(response => {
+                    response.data.data.forEach((resposta) => {
+                        const main = document.createElement('main')
+                        main.id = `page${paginas.length}`
+                        main.innerHTML = `<h1>Respostas:</h1><p class="title">Meu nome:<i class='bx bx-show' onclick="revelar('n${paginas.length}')"></i></p><section class="resp nome"><span id="n${paginas.length}" blur>${resposta.name}</span></section><p class="title">Meus esportes:</p><section class="resp">${resposta.atividade}</section><p class="title">Gosto de falar sobre:</p><section class="resp">${resposta.chat}</section><p class="title">Meu estilo musical favorito:</p><section class="resp">${resposta.music}</section><p class="title">No tempo livre curto:</p><section class="resp">${resposta.hobby}</section><p class="title">No futuro quero ser:</p><section class="resp">${resposta.future}</section><button class="submit" onclick="next()">Continuar</button>`
+                        document.body.appendChild(main)
+                        paginas[paginas.length] = `page${paginas.length}`
+                    })
+
+                })
+                .catch(error => {
+                    console.error('Failed:', error);
+                });
+            document.getElementById("loading").setAttribute("disabled", "")
+
+            desativar('start')
+            console.log(paginas)
+        }
+        obter()
+
+    </script>
+</body>
+
+</html>

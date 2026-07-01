@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soft skills - Quem sou eu?</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"
+        rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+
+<body>
+    <main class="welcome" id="welcome">
+        <h1>Bem-vindo!</h1>
+        <p>Responda algumas perguntas sobre você. É rápido. divertido e simples!</p>
+        <img src="home.png" class="home">
+        <button class="submit" onclick="next('welcome')">Começar</button>
+    </main>
+    <section class="count" id="count">
+        <i class='bx bx-left-arrow-alt' id="arrow" onclick="back()"></i>
+        <div class="countBar">
+            <div class="percent" id="percent"></div>
+        </div>
+    </section>
+    <main id="nomePage">
+        <h1>Qual seu nome?</h1>
+        <textarea id="name" class="question" placeholder="Digite sua resposta..."></textarea>
+        <button class="submit" onclick="next('name')">Continuar</button>
+    </main>
+    <main id="esporte">
+        <h1>Qual esporte ou atividade física você gosta de praticar?</h1>
+        <textarea id="atividade" class="question" placeholder="Sua resposta..."></textarea>
+        <button class="submit" onclick="next('atividade')">Continuar</button>
+    </main>
+    <main id="assunto">
+        <h1>Qual assunto você mais gosta de conversar?</h1>
+        <textarea id="chat" class="question" placeholder="Sua resposta..."></textarea>
+        <button class="submit" onclick="next('chat')">Continuar</button>
+    </main>
+    <main id="musica">
+        <h1>Qual estilo musical que você mais curte?</h1>
+        <textarea id="music" class="question" placeholder="Sua resposta..."></textarea>
+        <button class="submit" onclick="next('music')">Continuar</button>
+    </main>
+    <main id="livre">
+        <h1>O que você mais gosta de fazer no tempo livre?</h1>
+        <textarea id="hobby" class="question" placeholder="Sua resposta..."></textarea>
+        <button class="submit" onclick="next('hobby')">Enviar</button>
+    </main>
+    <main id="futuro">
+        <h1>Qual sua profissão do futuro?</h1>
+        <textarea id="future" class="question" placeholder="Sua resposta..."></textarea>
+        <button class="submit" onclick="next('future')">Enviar</button>
+    </main>
+    <main id="sucess">
+        <h1>Respostas enviadas!</h1>
+        <p>Obrigado por participar! Aguarde os resultados.</p>
+        <img src="thank.png" class="home">
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        const paginas = ["welcome", "nomePage", "esporte", "assunto", "musica", "livre", "futuro", "sucess"]
+        const percent = document.getElementById('percent')
+        const count = document.getElementById("count")
+
+        let pagina = 0;
+        const body = {}
+        const next = (sub) => {
+            const page = document.getElementById(sub)
+            if (sub != 'welcome') {
+                if (!page.value) {
+                    page.setAttribute("error", "")
+                    return
+                }
+                body[sub] = page.value
+            }
+            pagina++;
+
+            if (pagina < paginas.length) {
+                desativar(paginas[pagina]);
+            }
+            if (pagina === paginas.length - 1) {
+                percent.style.width = '100%'
+                document.getElementById("arrow").remove()
+                localStorage.setItem("logged", true)
+                enviar(body)
+            }
+        }
+        const back = () => {
+            if (pagina > 0) {
+                pagina--;
+                desativar(paginas[pagina]);
+            }
+        }
+
+        const desativar = (atual) => {
+            if (pagina === 0) {
+                count.style.display = 'none'
+            } else {
+                count.style.display = 'flex';
+                percent.style.width = `${(pagina / (paginas.length)) * 100}%`;
+            }
+
+            paginas.forEach((pagina) => {
+                if (pagina !== atual) {
+                    document.getElementById(pagina).setAttribute('disabled', '')
+                } else {
+                    document.getElementById(pagina).removeAttribute('disabled')
+                }
+            })
+        }
+        desativar("welcome");
+        if (localStorage.getItem("logged")) {
+            pagina = paginas.length - 1;
+            desativar(paginas[pagina]);
+            percent.style.width = '100%'
+            document.getElementById("arrow").remove()
+            localStorage.setItem("logged", true)
+        }
+        const enviar = async (dados) => {
+            axios.post('http://localhost:8000/respostas', dados)
+                    .then(response => {
+                        console.log('Created:', response.data);
+                    })
+                    .catch(error => {
+                        console.error('Failed:', error);
+                    });
+        }
+    </script>
+</body>
+
+</html>
